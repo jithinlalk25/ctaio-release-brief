@@ -1,0 +1,43 @@
+[
+  {
+    "heading": "`/rewind` could overwrite or delete files after `/resume`",
+    "text": "`/rewind` overwrote or deleted files that only the previous conversation edited, after `/resume` into a conversation with no checkpoints. This is fixed.",
+    "action": "Back up or commit work before rewinding in a resumed session on any version that lacks this fix.",
+    "cites": [
+      "F16"
+    ]
+  },
+  {
+    "heading": "Headless `claude -p` output fixes",
+    "text": "`claude -p` and the SDK returned an empty result when a reply switched to a fallback model partway through. `structured_output` was missing from `claude -p --output-format json --json-schema` when background work or another session's message started a later turn. Both are fixed.",
+    "action": "Make your pipeline fail loudly on an empty result or a missing structured_output instead of treating either as success.",
+    "cites": [
+      "F24",
+      "F25"
+    ]
+  },
+  {
+    "heading": "`mcp_tool` hooks can now block when their connection is lost",
+    "text": "`mcp_tool` hooks now block the action they guard in some cases when their server's connection or session is lost. Setting `\"onFailure\": \"continue\"` on the hook lets the action go ahead.",
+    "action": "Decide for each hook whether a lost connection should stop the agent or let it continue, and set that explicitly.",
+    "cites": [
+      "F109"
+    ]
+  },
+  {
+    "heading": "`x-api-key` is set differently behind a custom base URL",
+    "text": "On requests with `ANTHROPIC_AUTH_TOKEN` and a custom `ANTHROPIC_BASE_URL`, `x-api-key` is now set only by `ANTHROPIC_API_KEY`, `apiKeyHelper` or a custom header. The changelog says to set one of these if your proxy answers 401.",
+    "action": "After upgrading, test headless jobs that go through a proxy and watch for 401 responses.",
+    "cites": [
+      "F96"
+    ]
+  },
+  {
+    "heading": "Invalid managed `sandbox` value",
+    "text": "Fixed an invalid managed `sandbox` value, such as `false`, turning the sandbox on and blocking all sites on macOS (regression in 2.1.352).",
+    "action": "Check your managed settings for invalid sandbox values, and confirm network access works on your macOS machines.",
+    "cites": [
+      "F11"
+    ]
+  }
+]

@@ -1,62 +1,65 @@
 {
-  "title": "Claude Code 2.1.353: what to check before unattended runs",
-  "intro": "Claude Code 2.1.353 fixes several data-loss bugs and headless output problems. These are the changes that matter most for CI, `claude -p` and sandboxed agents.",
+  "title": "Claude Code 2.1.353: what to check before you run it unattended",
+  "intro": "The changes in Claude Code 2.1.353 that matter for CI, headless runs and sandboxed agents. Each statement below was checked against the changelog line it cites.",
   "claims": [
     {
-      "heading": "`find` with `-prune` and `-delete` is now refused",
-      "text": "`find` commands in the Bash tool that use both `-prune` and `-delete` no longer delete files in the pruned folder on macOS and Linux. Such commands are now refused.",
-      "action": "Check any scripts or prompts that run this pattern, because they will now be refused instead of running.",
+      "heading": "Bash `find` with `-prune` and `-delete` is now refused",
+      "text": "`find` commands in the Bash tool that use both `-prune` and `-delete` deleted files in the pruned folder on macOS and Linux. Such commands are now refused.",
+      "action": "Check any agent prompts or scripts that rely on `find` with pruning and deletion, since those commands will now be refused.",
       "cites": [
         "F15"
       ]
     },
     {
-      "heading": "`/rewind` no longer touches files only the earlier conversation edited",
-      "text": "After `/resume` into a conversation with no checkpoints, `/rewind` no longer overwrites or deletes files that only the previous conversation edited.",
-      "action": "Keep the working tree committed before you rewind in a resumed session.",
+      "heading": "Data loss fixes in `/rewind` and `claude purge`",
+      "text": "`/rewind` no longer overwrites or deletes files that only the previous conversation edited, after `/resume` into a conversation with no checkpoints. `claude purge` no longer deletes memory and other files shared with a similarly named project; it leaves them and lists them. It also no longer skips some subfolders' sessions.",
+      "action": "Review any automation that calls `claude purge` or resumes sessions before `/rewind`, and keep copies of work you cannot regenerate.",
       "cites": [
-        "F16"
-      ]
-    },
-    {
-      "heading": "`claude purge` leaves shared files alone",
-      "text": "`claude purge` no longer deletes memory and other files shared with a similarly named project. It now leaves them and lists them. It also no longer skips the sessions in some subfolders.",
-      "action": "Read the list of files it leaves behind before you run a purge on a shared machine.",
-      "cites": [
+        "F16",
         "F19"
       ]
     },
     {
-      "heading": "Headless output: empty results and missing `structured_output`",
-      "text": "`claude -p` and the SDK no longer return an empty result when a reply switched to a fallback model partway through. `structured_output` is no longer missing from `claude -p --output-format json --json-schema` when background work or another session's message started a later turn.",
-      "action": "Make your pipeline fail loudly on an empty result or a missing `structured_output` so you can spot any remaining cases.",
+      "heading": "Headless `claude -p` JSON output",
+      "text": "`claude -p --output-format json` now has `earlier_results`, the answers of earlier turns when background work starts another turn. Fixed: `claude -p` and the SDK returning an empty result when a reply switched to a fallback model partway through. Fixed: `structured_output` missing from `claude -p --output-format json --json-schema` when background work or another session's message started a later turn.",
+      "action": "Run your pipeline's JSON parsing against sessions that use background work, and decide whether it should read `earlier_results`.",
       "cites": [
+        "F2",
         "F24",
         "F25"
       ]
     },
     {
-      "heading": "Managed `sandbox` value regression fixed on macOS",
-      "text": "An invalid managed `sandbox` value, such as `false`, no longer turns the sandbox on and blocks all sites on macOS. This was a regression in 2.1.352.",
-      "action": "If macOS agents on 2.1.352 suddenly could not reach any site, recheck what your managed settings put in `sandbox`.",
+      "heading": "Invalid managed `sandbox` value turned the sandbox on",
+      "text": "An invalid managed `sandbox` value, such as `false`, turned the sandbox on and blocked all sites on macOS (regression in 2.1.352). This is fixed. `claude doctor` now also warns on macOS and Linux about a managed `sandbox.enabled: false` that turns off your own sandbox setting.",
+      "action": "Run `claude doctor` on machines that receive managed settings and confirm the sandbox state is what you intended.",
       "cites": [
+        "F9",
         "F11"
       ]
     },
     {
-      "heading": "`x-api-key` is no longer set from `ANTHROPIC_AUTH_TOKEN` behind a custom base URL",
-      "text": "For requests with `ANTHROPIC_AUTH_TOKEN` and a custom `ANTHROPIC_BASE_URL`, only `ANTHROPIC_API_KEY`, `apiKeyHelper` or a custom header now sets `x-api-key`.",
-      "action": "Run one headless job through your proxy after upgrading and confirm it still authenticates.",
+      "heading": "Stopped work could restart on some providers",
+      "text": "Fixed a queued message, a background task's report or an active `/goal` restarting work you had stopped, on Bedrock, Vertex and Foundry, or with telemetry off.",
+      "action": "If you run on those providers or with telemetry off, confirm that a stopped run stays stopped.",
       "cites": [
-        "F96"
+        "F21"
       ]
     },
     {
-      "heading": "`mcp_tool` hooks can now block when their server is lost",
+      "heading": "`mcp_tool` hooks can now block when the connection is lost",
       "text": "`mcp_tool` hooks now block the action they guard in some cases when their server's connection or session is lost. Setting `\"onFailure\": \"continue\"` on the hook lets the action go ahead.",
-      "action": "Decide for each guarding hook whether a lost connection should block the action or let it continue.",
+      "action": "Decide which of your guard hooks should fail closed and which should set `\"onFailure\": \"continue\"`, so an MCP outage neither stalls nor unguards an unattended run.",
       "cites": [
         "F109"
+      ]
+    },
+    {
+      "heading": "Subagents started in an empty folder",
+      "text": "Fixed subagents starting in an empty folder after the folder Claude Code was started in is renamed or removed (regression in 2.1.348).",
+      "action": "If your jobs rename or clean the working folder while a session runs, check where subagents actually start.",
+      "cites": [
+        "F13"
       ]
     }
   ]

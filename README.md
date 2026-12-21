@@ -34,9 +34,17 @@ First run (`out-run1-before-fix/`): the verifier failed 5 of 7 claims as "overre
 
 Fix: the claim was split into two fields. `text` is the fact and is the only thing the verifier judges. `action` is one sentence of advice, printed under a "What to check (our advice, not from the changelog)" label, and still held by the code gate to the tokens and numbers in the cited lines. Second run (`out/`): 7 of 7 passed on the first pass, with the advice kept.
 
+Second break (`out-run3-verifier-false-alarms/`): after I added the heading to the code gate and took tools away from the agents, the small checker model rejected 3 correct claims and 2 were dropped. Its verdicts contradicted its own reasons: one said "The claim matches; no added cause or scope is present, so this is supported" under the verdict "overreach". Because the pipeline fails closed, a noisy checker silently deletes good content.
+
+Fix: the checker now writes its reason before its verdict and must copy the exact words of the claim that the source does not support. Code checks that those words really are in the claim. A rejection without that evidence goes to the larger model once, and its answer stands. Third run (`out/`): 7 of 7 passed.
+
+## Safety
+
+The changelog is untrusted input. Agents run with no tools, no MCP servers and in an empty temp folder. The changelog is wrapped as data in the prompt. The title and intro are written by code, since nothing checks them. The gate rejects markup and links in model-written fields.
+
 ## Not done
 
 - No schedule or trigger: it runs by hand. A Cloudflare Worker cron that watches the changelog would start it.
 - The publish step writes a file. It does not open a pull request against the site.
 - The verifier checks support, not importance: it cannot tell whether the writer picked the right 7 of 137 lines.
-- One release tested.
+- One release tested, three runs. The checker's false-alarm rate is not measured; it needs a labelled set of claims.

@@ -20,7 +20,11 @@ function loadRun(root, label) {
   });
 }
 
-const runs = [...loadRun("out", "current"), ...loadRun("out-run1-before-fix", "before fix")];
+const runs = [
+  ...loadRun("out", "current"),
+  ...loadRun("out-run3-verifier-false-alarms", "break 2: checker false alarms"),
+  ...loadRun("out-run1-before-fix", "break 1: advice mixed into facts"),
+];
 const data = JSON.stringify(runs).replace(/</g, "\\u003c");
 
 const html = `<!doctype html>
@@ -85,8 +89,9 @@ const RUNS = ${data};
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;" }[c]));
 const fmt = (s) => esc(s).replace(/\`([^\`]+)\`/g, "<code>$1</code>");
 const NOTES = {
-  "current": "After the fix: the fact and the advice are separate fields. Only the fact is fact-checked; the advice is labelled as ours.",
-  "before fix": "First run: advice was mixed into the sentence being fact-checked, so the verifier rejected most claims as overreach. These are the drafted claims and why each failed."
+  "current": "After both fixes: fact and advice are separate fields, and the checker must quote the exact unsupported words or its rejection is sent to a larger model.",
+  "break 2: checker false alarms": "The small checker model rejected correct claims. In one case its own reason ended with 'so this is supported'. Two good claims were dropped. These are the drafted claims and the reasons given.",
+  "break 1: advice mixed into facts": "First run: advice was mixed into the sentence being fact-checked, so the checker rejected most claims as overreach. These are the drafted claims and why each failed."
 };
 function show(i) {
   const run = RUNS[i], r = run.report;
@@ -99,7 +104,7 @@ function show(i) {
   ];
   document.getElementById("stats").innerHTML = stats.map(([n, l]) => '<div class="stat"><b>' + n + "</b><span>" + l + "</span></div>").join("");
   const facts = new Map(run.facts.map((f) => [f.id, f.text]));
-  const before = run.label === "before fix";
+  const before = run.label !== "current";
   const list = before ? run.draft.claims : run.claims;
   document.getElementById("claims").innerHTML = list.map((c) => {
     const fail = r.failed_first_pass.find((f) => f.heading === c.heading);

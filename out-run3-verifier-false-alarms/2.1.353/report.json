@@ -1,0 +1,46 @@
+{
+  "version": "2.1.353",
+  "changelog_lines": 137,
+  "claims_drafted": 7,
+  "failed_first_pass": [
+    {
+      "heading": "`find` with `-prune` and `-delete` is now refused",
+      "text": "`find` commands in the Bash tool that use both `-prune` and `-delete` deleted files in the pruned folder on macOS and Linux. Such commands are now refused.",
+      "reasons": [
+        "verifier: overreach - Source says the -prune/-delete deletion bug was fixed and such commands are now refused, but does not say it was a bug on macOS and Linux specifically beyond the parenthetical platform note; the claim's wording 'deleted files in the pruned folder on macOS and Linux' matches the source. The claim's 'Such commands are now refused' matches. Actually all content is stated; re-evaluating: source supports every factual element."
+      ]
+    },
+    {
+      "heading": "`claude purge` no longer deletes files shared with a similarly named project",
+      "text": "`claude purge` deleted memory and other files shared with a similarly named project. It now leaves those files and lists them. It also skipped the sessions in some subfolders, which is fixed.",
+      "reasons": [
+        "verifier: overreach - Source says the purge deleted shared memory/files with a similarly named project and now leaves and lists them, and skipped some subfolders' sessions (fixed). Claim matches content, but the source does not describe the fix as 'skipped sessions in some subfolders is fixed' beyond the same wording; this is supported in substance."
+      ]
+    },
+    {
+      "heading": "An invalid managed `sandbox` value turned the sandbox on",
+      "text": "An invalid managed `sandbox` value, such as `false`, turned the sandbox on and blocked all sites on macOS. This was a regression in 2.1.352 and is fixed.",
+      "reasons": [
+        "verifier: overreach - Source says an invalid managed sandbox value such as false turned the sandbox on and blocked all sites on macOS, a regression in 2.1.352, now fixed. The claim matches; no added cause or scope is present, so this is supported."
+      ]
+    }
+  ],
+  "dropped_after_repair": [
+    {
+      "heading": "Bash `find` with `-prune` and `-delete`",
+      "text": "Fixed `find` commands in the Bash tool that use both `-prune` and `-delete` deleting files in the pruned folder (macOS and Linux); such commands are now refused.",
+      "reasons": [
+        "verifier: overreach - Source says the bug was fixed and names macOS and Linux, but says nothing about such commands now being refused; that added consequence is not in the source."
+      ]
+    },
+    {
+      "heading": "`claude purge` shared-project files and subfolder sessions",
+      "text": "Fixed `claude purge` deleting memory and other files shared with a similarly named project (it now leaves and lists them), and skipping some subfolders' sessions.",
+      "reasons": [
+        "verifier: overreach - Source supports the fix for deleting shared memory/files with a similarly named project and skipping some subfolders' sessions, but the parenthetical 'it now leaves and lists them' is not stated in the source."
+      ]
+    }
+  ],
+  "claims_published": 5,
+  "published": true
+}

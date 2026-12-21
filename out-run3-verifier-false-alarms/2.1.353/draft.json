@@ -1,0 +1,63 @@
+{
+  "title": "Claude Code 2.1.353: what to check before you run it unattended",
+  "intro": "The changes in Claude Code 2.1.353 that matter for CI, headless runs and sandboxed agents. Each statement below was checked against the changelog line it cites.",
+  "claims": [
+    {
+      "heading": "`find` with `-prune` and `-delete` is now refused",
+      "text": "`find` commands in the Bash tool that use both `-prune` and `-delete` deleted files in the pruned folder on macOS and Linux. Such commands are now refused.",
+      "action": "Search your agent prompts and scripts for find commands that combine these two flags, since they will now be refused instead of run.",
+      "cites": [
+        "F15"
+      ]
+    },
+    {
+      "heading": "`/rewind` could overwrite or delete files after `/resume`",
+      "text": "`/rewind` overwrote or deleted files that only the previous conversation edited, after `/resume` into a conversation with no checkpoints. This is fixed.",
+      "action": "Back up or commit work before rewinding in a resumed session on any version that lacks this fix.",
+      "cites": [
+        "F16"
+      ]
+    },
+    {
+      "heading": "`claude purge` no longer deletes files shared with a similarly named project",
+      "text": "`claude purge` deleted memory and other files shared with a similarly named project. It now leaves those files and lists them. It also skipped the sessions in some subfolders, which is fixed.",
+      "action": "If purge runs in a cleanup job, read the list of files it leaves behind rather than assuming everything was removed.",
+      "cites": [
+        "F19"
+      ]
+    },
+    {
+      "heading": "Headless `claude -p` output fixes",
+      "text": "`claude -p` and the SDK returned an empty result when a reply switched to a fallback model partway through. `structured_output` was missing from `claude -p --output-format json --json-schema` when background work or another session's message started a later turn. Both are fixed.",
+      "action": "Make your pipeline fail loudly on an empty result or a missing structured_output instead of treating either as success.",
+      "cites": [
+        "F24",
+        "F25"
+      ]
+    },
+    {
+      "heading": "`mcp_tool` hooks can now block when their connection is lost",
+      "text": "`mcp_tool` hooks now block the action they guard in some cases when their server's connection or session is lost. Setting `\"onFailure\": \"continue\"` on the hook lets the action go ahead.",
+      "action": "Decide for each hook whether a lost connection should stop the agent or let it continue, and set that explicitly.",
+      "cites": [
+        "F109"
+      ]
+    },
+    {
+      "heading": "`x-api-key` is set differently behind a custom base URL",
+      "text": "On requests with `ANTHROPIC_AUTH_TOKEN` and a custom `ANTHROPIC_BASE_URL`, `x-api-key` is now set only by `ANTHROPIC_API_KEY`, `apiKeyHelper` or a custom header. The changelog says to set one of these if your proxy answers 401.",
+      "action": "After upgrading, test headless jobs that go through a proxy and watch for 401 responses.",
+      "cites": [
+        "F96"
+      ]
+    },
+    {
+      "heading": "An invalid managed `sandbox` value turned the sandbox on",
+      "text": "An invalid managed `sandbox` value, such as `false`, turned the sandbox on and blocked all sites on macOS. This was a regression in 2.1.352 and is fixed.",
+      "action": "Check your managed settings for sandbox values that are not valid, and confirm network access works on your macOS runners.",
+      "cites": [
+        "F11"
+      ]
+    }
+  ]
+}
