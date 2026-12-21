@@ -63,6 +63,14 @@ const html = `<!doctype html>
   .advice small, .src small { display:block; color:var(--mute); font-size:12px; text-transform:uppercase; letter-spacing:.04em; margin-bottom:2px; }
   .src { font-size:14px; border-left:3px solid var(--line); padding-left:10px; margin-bottom:10px; overflow-wrap:anywhere; }
   .why { color:var(--bad); font-size:14px; }
+  .scroll { overflow-x:auto; border:1px solid var(--line); border-radius:12px; background:var(--card); }
+  table { border-collapse:collapse; width:100%; font-size:14px; }
+  th, td { text-align:right; padding:9px 12px; border-bottom:1px solid var(--line); white-space:nowrap; }
+  th:first-child, td:first-child, th:nth-child(2), td:nth-child(2) { text-align:left; }
+  th { font-size:12px; color:var(--mute); font-weight:600; }
+  tbody tr { cursor:pointer; } tbody tr:last-child td { border-bottom:0; }
+  tbody tr[aria-selected=true] { box-shadow: inset 3px 0 0 var(--accent); background: color-mix(in srgb, var(--accent) 8%, transparent); }
+  td.n-bad { color:var(--bad); font-weight:600; } td.n-ok { color:var(--ok); font-weight:600; }
 </style>
 </head>
 <body>
@@ -80,8 +88,13 @@ const html = `<!doctype html>
     <li><i>code</i><b>6. Publish</b><span>Drops what still fails</span></li>
   </ol>
 
-  <h2>Runs</h2>
-  <div class="tabs" id="tabs"></div>
+  <h2>All runs</h2>
+  <p class="mute">Every recorded run, including the two that went wrong. Click a row to see its claims. New releases are picked up hourly by <a href="https://github.com/jithinlalk25/ctaio-release-brief/actions/workflows/release-brief.yml">a GitHub Actions run</a>.</p>
+  <div class="scroll"><table>
+    <thead><tr><th>Release</th><th>Run</th><th>Lines read</th><th>Drafted</th><th>Failed first check</th><th>Dropped</th><th>Published</th><th>Regressions fixed</th></tr></thead>
+    <tbody id="rows"></tbody>
+  </table></div>
+  <h2 id="detail-title"></h2>
   <p class="mute" id="note"></p>
   <div class="stats" id="stats"></div>
   <p id="regs"></p>
@@ -98,7 +111,8 @@ const NOTES = {
 };
 function show(i) {
   const run = RUNS[i], r = run.report;
-  document.querySelectorAll("#tabs button").forEach((b, n) => b.setAttribute("aria-pressed", n === i));
+  document.querySelectorAll("#rows tr").forEach((tr, n) => tr.setAttribute("aria-selected", n === i));
+  document.getElementById("detail-title").textContent = "Claude Code " + run.version + " · " + run.label;
   document.getElementById("note").textContent = NOTES[run.label] || "";
   const stats = [
     [r.changelog_lines, "changelog lines read"], [r.claims_drafted, "claims drafted"],
@@ -122,8 +136,13 @@ function show(i) {
     return '<article class="claim"><div>' + badge + "<h3>" + fmt(c.heading) + "</h3><p>" + fmt(c.text) + "</p>" + advice + why + "</div><div>" + src + "</div></article>";
   }).join("");
 }
-document.getElementById("tabs").innerHTML = RUNS.map((run, i) =>
-  '<button onclick="show(' + i + ')">' + esc(run.version) + " · " + esc(run.label) + "</button>").join("");
+document.getElementById("rows").innerHTML = RUNS.map((run, i) => {
+  const r = run.report, regs = run.regs.reduce((sum, [, n]) => sum + n, 0);
+  const cls = (n) => (n ? "n-bad" : "");
+  return '<tr tabindex="0" onclick="show(' + i + ')" onkeydown="if(event.key===&quot;Enter&quot;)show(' + i + ')"><td><b>' + esc(run.version) + "</b></td><td>" + esc(run.label) +
+    "</td><td>" + r.changelog_lines + "</td><td>" + r.claims_drafted + '</td><td class="' + cls(r.failed_first_pass.length) + '">' + r.failed_first_pass.length +
+    '</td><td class="' + cls(r.dropped_after_repair.length) + '">' + r.dropped_after_repair.length + '</td><td class="n-ok">' + r.claims_published + "</td><td>" + regs + "</td></tr>";
+}).join("");
 show(0);
 </script>
 </body>

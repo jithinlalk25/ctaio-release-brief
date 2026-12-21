@@ -173,6 +173,7 @@ async function check(claims, factsById) {
       const second = await agent(WRITER, verifyPrompt(weak.map((n) => items[n])));
       second.results.forEach((r) => {
         const n = weak[r.n];
+        if (n === undefined) return; // the model answered for an item we did not send
         const at = results.findIndex((x) => x.n === n);
         const fixed = { ...r, n, escalated: true };
         if (fixed.verdict !== "supported" && !(fixed.added && items[n].text.includes(fixed.added.trim()))) {
