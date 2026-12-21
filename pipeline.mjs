@@ -272,6 +272,8 @@ if (failures.size) {
   log("verify", `${claims.length} passed after repair, ${dropped.length} dropped`);
 }
 
+// A small release cannot yield 3 claims: 2.1.351 has one changelog line and was refused on GitHub.
+const minClaims = Math.min(MIN_CLAIMS, facts.length);
 const report = {
   version,
   changelog_lines: facts.length,
@@ -279,13 +281,13 @@ const report = {
   failed_first_pass: firstPass,
   dropped_after_repair: dropped,
   claims_published: claims.length,
-  published: claims.length >= MIN_CLAIMS,
+  published: claims.length >= minClaims,
 };
 writeFileSync(`${dir}/claims.json`, JSON.stringify(claims, null, 2)); // what survived the checks
 writeFileSync(`${dir}/report.json`, JSON.stringify(report, null, 2));
 
-if (claims.length < MIN_CLAIMS) {
-  log("publish", `REFUSED: only ${claims.length} verified claims (minimum ${MIN_CLAIMS}). See ${dir}/report.json`);
+if (claims.length < minClaims) {
+  log("publish", `REFUSED: only ${claims.length} verified claims (minimum ${minClaims}). See ${dir}/report.json`);
   process.exit(1);
 }
 writeFileSync(`${dir}/brief.md`, render(version, draft, claims, factsById));
