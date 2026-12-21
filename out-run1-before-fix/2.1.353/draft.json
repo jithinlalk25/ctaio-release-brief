@@ -1,0 +1,63 @@
+{
+  "title": "Claude Code 2.1.353: data-loss fixes, `claude -p` output and sandbox changes",
+  "intro": "Claude Code 2.1.353 fixes several ways agents lost files or output, and changes sandbox, proxy and MCP hook behavior. Here is what to check before running it unattended.",
+  "claims": [
+    {
+      "heading": "`find` with `-prune` and `-delete` is now refused",
+      "text": "Bash tool `find` commands that used both `-prune` and `-delete` deleted files in the pruned folder on macOS and Linux. Such commands are now refused. Rewrite any agent prompts or scripts that rely on that combination. If agents ran it before, check the pruned folders for missing files.",
+      "cites": [
+        "F15"
+      ]
+    },
+    {
+      "heading": "`/rewind` and `claude purge` data-loss fixes",
+      "text": "After `/resume` into a conversation with no checkpoints, `/rewind` could overwrite or delete files that only the previous conversation edited. `claude purge` could delete memory and other files shared with a similarly named project; it now leaves them and lists them. Claude could also overwrite your saved edits to a small file after you @-mentioned other lines of it, or to a Jupyter notebook you saved while Claude was reading it. Review these paths if you used these commands on earlier versions.",
+      "cites": [
+        "F16",
+        "F19",
+        "F18"
+      ]
+    },
+    {
+      "heading": "`claude -p` JSON output: empty results and missing `structured_output`",
+      "text": "`claude -p` and the SDK could return an empty result when a reply switched to a fallback model partway through. `structured_output` could be missing from `claude -p --output-format json --json-schema` when background work or another session's message started a later turn. Both are fixed. The JSON output also gains `earlier_results`, which holds the answers of earlier turns when background work starts another turn. Check that your parsers handle the new field.",
+      "cites": [
+        "F24",
+        "F25",
+        "F2"
+      ]
+    },
+    {
+      "heading": "Sandbox fixes and a new approval prompt",
+      "text": "An invalid managed `sandbox` value such as `false` turned the sandbox on and blocked all sites on macOS; this was a regression in 2.1.352 and is fixed. Sandboxed commands also lost the end of an HTTPS download when the server closed the connection first, as it does for Python's `urllib`; that is fixed too. Claude Code now asks for approval when a gateway's managed settings turn on `sandbox.autoAllowBashIfSandboxed`, so check whether yours do. `claude doctor` now warns, on macOS and Linux, about a managed `sandbox.enabled: false` that turns off your own sandbox setting.",
+      "cites": [
+        "F11",
+        "F20",
+        "F110",
+        "F9"
+      ]
+    },
+    {
+      "heading": "Subagents no longer start in an empty folder",
+      "text": "Subagents started in an empty folder after the folder Claude Code was started in was renamed or removed. This was a regression in 2.1.348 and is fixed. If you run subagents in checkouts that get moved or cleaned up, upgrade past 2.1.348.",
+      "cites": [
+        "F13"
+      ]
+    },
+    {
+      "heading": "`x-api-key` is no longer set from `ANTHROPIC_AUTH_TOKEN` with a custom base URL",
+      "text": "On requests that use `ANTHROPIC_AUTH_TOKEN` and a custom `ANTHROPIC_BASE_URL`, only `ANTHROPIC_API_KEY`, `apiKeyHelper` or a custom header now sets `x-api-key`. If your proxy answers 401 after the upgrade, set one of those.",
+      "cites": [
+        "F96"
+      ]
+    },
+    {
+      "heading": "`mcp_tool` hooks can now block when their server is lost",
+      "text": "`mcp_tool` hooks now block the action they guard in some cases when their server's connection or session is lost. Set `\"onFailure\": \"continue\"` on a hook to let the action go ahead. Separately, an MCP tool call could run twice after an HTTP server rejected another request's credentials; that is fixed. Check which of your hooks should fail closed and which should continue.",
+      "cites": [
+        "F109",
+        "F43"
+      ]
+    }
+  ]
+}

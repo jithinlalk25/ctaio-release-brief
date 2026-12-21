@@ -1,0 +1,45 @@
+{
+  "version": "2.1.353",
+  "changelog_lines": 137,
+  "claims_drafted": 7,
+  "failed_first_pass": [
+    {
+      "heading": "`find` with `-prune` and `-delete` is now refused",
+      "text": "Bash tool `find` commands that used both `-prune` and `-delete` deleted files in the pruned folder on macOS and Linux. Such commands are now refused. Rewrite any agent prompts or scripts that rely on that combination. If agents ran it before, check the pruned folders for missing files.",
+      "reasons": [
+        "verifier: overreach - The source supports the fix and the refusal of -prune with -delete on macOS and Linux. The advice to rewrite agent prompts or scripts and to check pruned folders for missing files is not in the source."
+      ]
+    },
+    {
+      "heading": "`/rewind` and `claude purge` data-loss fixes",
+      "text": "After `/resume` into a conversation with no checkpoints, `/rewind` could overwrite or delete files that only the previous conversation edited. `claude purge` could delete memory and other files shared with a similarly named project; it now leaves them and lists them. Claude could also overwrite your saved edits to a small file after you @-mentioned other lines of it, or to a Jupyter notebook you saved while Claude was reading it. Review these paths if you used these commands on earlier versions.",
+      "reasons": [
+        "verifier: overreach - The /rewind, claude purge, and @-mention/notebook overwrite fixes are all stated in the source. The advice to review those paths after using these commands on earlier versions is not."
+      ]
+    },
+    {
+      "heading": "`claude -p` JSON output: empty results and missing `structured_output`",
+      "text": "`claude -p` and the SDK could return an empty result when a reply switched to a fallback model partway through. `structured_output` could be missing from `claude -p --output-format json --json-schema` when background work or another session's message started a later turn. Both are fixed. The JSON output also gains `earlier_results`, which holds the answers of earlier turns when background work starts another turn. Check that your parsers handle the new field.",
+      "reasons": [
+        "verifier: overreach - The empty result, missing structured_output, and earlier_results facts are all in the source. The instruction to check that parsers handle the new field is advice the source does not give."
+      ]
+    },
+    {
+      "heading": "Subagents no longer start in an empty folder",
+      "text": "Subagents started in an empty folder after the folder Claude Code was started in was renamed or removed. This was a regression in 2.1.348 and is fixed. If you run subagents in checkouts that get moved or cleaned up, upgrade past 2.1.348.",
+      "reasons": [
+        "verifier: overreach - The regression in 2.1.348 and its fix are in the source. The advice to run subagents from checkouts that get moved or cleaned up and to upgrade past 2.1.348 is not."
+      ]
+    },
+    {
+      "heading": "`mcp_tool` hooks can now block when their server is lost",
+      "text": "`mcp_tool` hooks now block the action they guard in some cases when their server's connection or session is lost. Set `\"onFailure\": \"continue\"` on a hook to let the action go ahead. Separately, an MCP tool call could run twice after an HTTP server rejected another request's credentials; that is fixed. Check which of your hooks should fail closed and which should continue.",
+      "reasons": [
+        "verifier: overreach - The mcp_tool blocking change, the onFailure: continue option, and the double-run fix are in the source. The instruction to decide which hooks should fail closed and which should continue is not."
+      ]
+    }
+  ],
+  "dropped_after_repair": [],
+  "claims_published": 7,
+  "published": true
+}
