@@ -32,7 +32,7 @@ Live page built from the recorded runs: https://jithinlalk25.github.io/ctaio-rel
 
 `.github/workflows/release-brief.yml` checks hourly for a Claude Code release that has no brief yet. When it finds one it runs the pipeline with the `ANTHROPIC_API_KEY` repo secret, rebuilds the page and commits. If fewer than 3 claims verify, the pipeline exits 1, the run fails and GitHub emails the owner. Without the secret the run skips with a warning.
 
-The API path has not been run yet: the recorded runs used `claude -p`.
+The API path ran on GitHub for 2.1.351 (see the Actions tab). Its first attempt was refused: that release has one changelog line and the rule demanded 3 verified claims. The minimum is now capped at the number of changelog lines. The other recorded runs used `claude -p`.
 
 ## Regressions table
 
@@ -54,7 +54,6 @@ The changelog is untrusted input. Agents run with no tools, no MCP servers and i
 
 ## Not done
 
-- The scheduled run is in place but untested on GitHub: it needs the API key secret.
 - The publish step writes a file. It does not open a pull request against the site.
 - The verifier checks support, not importance: it cannot tell whether the writer picked the right 7 of 137 lines.
-- Two releases tested, four runs. The checker's false-alarm rate is not measured; it needs a labelled set of claims.
+- Three releases tested. The checker's false-alarm rate is not measured; it needs a labelled set of claims.
