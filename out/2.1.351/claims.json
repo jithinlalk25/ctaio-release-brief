@@ -1,0 +1,10 @@
+[
+  {
+    "heading": "Generic bug fixes and reliability improvements",
+    "text": "The changelog lists \"Bug fixes and reliability improvements\" and gives no further detail.",
+    "action": "Before rolling this version out to unattended jobs, run your own representative headless, permission and subagent workflows against it on a non-critical branch, since the notes don't say what changed.",
+    "cites": [
+      "F1"
+    ]
+  }
+]
