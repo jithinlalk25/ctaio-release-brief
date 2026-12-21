@@ -16,8 +16,10 @@ function loadRun(root, label) {
     const facts = read(`${dir}/facts.json`);
     // claims.json holds what survived the checks; older runs only have the draft.
     const claims = existsSync(`${dir}/claims.json`) ? read(`${dir}/claims.json`) : draft.claims;
-    return { label, version, report, draft, claims, facts };
-  });
+    const regs = new Map();
+    for (const f of facts) for (const [, v] of f.text.matchAll(/regression in (\d+\.\d+\.\d+)/g)) regs.set(v, (regs.get(v) ?? 0) + 1);
+    return { label, version, report, draft, claims, facts, regs: [...regs].sort((a, b) => a[0].localeCompare(b[0], undefined, { numeric: true })) };
+  }).sort((a, b) => b.version.localeCompare(a.version, undefined, { numeric: true }));
 }
 
 const runs = [
@@ -82,6 +84,7 @@ const html = `<!doctype html>
   <div class="tabs" id="tabs"></div>
   <p class="mute" id="note"></p>
   <div class="stats" id="stats"></div>
+  <p id="regs"></p>
   <div id="claims"></div>
 </main>
 <script>
@@ -103,6 +106,10 @@ function show(i) {
     [r.claims_published, "claims published"]
   ];
   document.getElementById("stats").innerHTML = stats.map(([n, l]) => '<div class="stat"><b>' + n + "</b><span>" + l + "</span></div>").join("");
+  document.getElementById("regs").innerHTML = run.regs.length
+    ? "<b>Regressions fixed in this release</b> (found by code, not a model). Pinned to one of these? Upgrade: " +
+      run.regs.map(([v, n]) => "<code>" + esc(v) + "</code> × " + n).join(" · ")
+    : "";
   const facts = new Map(run.facts.map((f) => [f.id, f.text]));
   const before = run.label !== "current";
   const list = before ? run.draft.claims : run.claims;

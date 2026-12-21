@@ -28,6 +28,16 @@ Live page built from the recorded runs: https://jithinlalk25.github.io/ctaio-rel
 
 `node site.mjs` rebuilds it from `out/` into `docs/index.html`. Each published claim sits next to the changelog lines it was checked against, and the failed first run is kept beside the fixed one.
 
+## Trigger
+
+`.github/workflows/release-brief.yml` checks hourly for a Claude Code release that has no brief yet. When it finds one it runs the pipeline with the `ANTHROPIC_API_KEY` repo secret, rebuilds the page and commits. If fewer than 3 claims verify, the pipeline exits 1, the run fails and GitHub emails the owner. Without the secret the run skips with a warning.
+
+The API path has not been run yet: the recorded runs used `claude -p`.
+
+## Regressions table
+
+Code, not a model, reads "regression in X.Y.Z" out of the changelog and lists which earlier versions this release repairs. Someone pinned to one of those versions gets a reason to upgrade that they can verify in one click.
+
 ## Where it broke
 
 First run (`out-run1-before-fix/`): the verifier failed 5 of 7 claims as "overreach". The writer prompt asked for "what changed and what the reader should do", so advice was mixed into the sentence being fact-checked. The repair step then removed the advice, and the published brief was the changelog reworded, which is of no use to the reader.
@@ -44,7 +54,7 @@ The changelog is untrusted input. Agents run with no tools, no MCP servers and i
 
 ## Not done
 
-- No schedule or trigger: it runs by hand. A Cloudflare Worker cron that watches the changelog would start it.
+- The scheduled run is in place but untested on GitHub: it needs the API key secret.
 - The publish step writes a file. It does not open a pull request against the site.
 - The verifier checks support, not importance: it cannot tell whether the writer picked the right 7 of 137 lines.
-- One release tested, three runs. The checker's false-alarm rate is not measured; it needs a labelled set of claims.
+- Two releases tested, four runs. The checker's false-alarm rate is not measured; it needs a labelled set of claims.

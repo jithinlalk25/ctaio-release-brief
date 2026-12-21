@@ -1,0 +1,61 @@
+[
+  {
+    "heading": "`claude -p` results were truncated",
+    "text": "Fixed `claude -p` results holding only the last part of Claude's answer, or nothing when the reply ends in thinking.",
+    "action": "Re-run any pipeline that parses `claude -p` output and confirm it now receives the full answer.",
+    "cites": [
+      "F20"
+    ]
+  },
+  {
+    "heading": "Headless, SDK and cloud sessions lost earlier conversation on resume",
+    "text": "Fixed headless, SDK and cloud sessions losing their earlier conversation on resume, for example after an empty message or a background job's report.",
+    "action": "Check any automation that resumes sessions and verify the earlier context is still present after resume.",
+    "cites": [
+      "F16"
+    ]
+  },
+  {
+    "heading": "Worktree removal and `claude purge` data loss",
+    "text": "Fixed removing a worktree deleting the files of a disk or folder mounted inside it (Linux and WSL). Fixed `claude purge` deleting the sessions of another project with a similar path, such as `my_app` when purging `my-app`; any memory that the two share is still deleted.",
+    "action": "Review any cleanup scripts that remove worktrees or run `claude purge`, and check for mounts inside worktrees and for projects with similar paths.",
+    "cites": [
+      "F21",
+      "F22"
+    ]
+  },
+  {
+    "heading": "Shell variable commands were briefly asking for permission or refused with `-p`",
+    "text": "Fixed Bash commands that set a shell variable, such as `X=1; ls`, briefly asking for permission (or being refused with `-p`) early in a session (regression in 2.1.333).",
+    "action": "Check CI logs for permission refusals on commands that set variables, and confirm they no longer occur.",
+    "cites": [
+      "F14"
+    ]
+  },
+  {
+    "heading": "Permission rules can target one MCP tool parameter",
+    "text": "Added support in settings files for deny and ask rules on one parameter of an MCP tool, such as `mcp__github__create_pull_request(repo:acme*)`.",
+    "action": "Review which MCP tools your agents can call and consider whether a rule on a single parameter would narrow their access.",
+    "cites": [
+      "F2"
+    ]
+  },
+  {
+    "heading": "Self-hosted runner",
+    "text": "Self-hosted runner: Changed (breaking) log text, so update your alerts. may be severed and NOT reaching the child are gone; look for WARNING lines with NOT delivered or never acked. Also changed (breaking) EnterWorktree, with workspace trust, to refuse a submodule or a repository the session didn't start with; use cd, or add the --add-dir option in your wrapper.",
+    "action": "Update your log alerts and adjust any wrapper that relied on EnterWorktree reaching a submodule or another repository.",
+    "cites": [
+      "F92",
+      "F93"
+    ]
+  },
+  {
+    "heading": "Sandbox: Node network access and localhost ports",
+    "text": "Added `sandbox.network.allowLocalPorts` to let sandboxed commands on macOS connect to specific localhost ports. In the macOS and Linux sandbox, when Node's `fetch` and `https` can't reach an allowed host, Claude is told to retry with `NODE_USE_ENV_PROXY=1`, which sandbox auto-allow now accepts.",
+    "action": "If sandboxed jobs make Node network calls or need localhost access, test them against the new setting and the `NODE_USE_ENV_PROXY=1` behavior.",
+    "cites": [
+      "F5",
+      "F75"
+    ]
+  }
+]

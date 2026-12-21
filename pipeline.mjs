@@ -70,7 +70,22 @@ async function scrape(wanted) {
     .filter((l) => l.startsWith("- "))
     .map((l, i) => ({ id: `F${i + 1}`, text: l.slice(2).trim() }));
   if (facts.length === 0) throw new Error("no changelog lines parsed");
-  return { version: versionLine.trim(), facts };
+  const version = versionLine.trim();
+  // The version becomes a folder name, so it must look like a version and nothing else.
+  if (!/^\d+\.\d+\.\d+$/.test(version)) throw new Error(`unexpected version heading: ${version.slice(0, 40)}`);
+  return { version, facts };
+}
+
+// Code only, no model: which earlier versions introduced bugs that this release fixes.
+// Tells a reader pinned to one of those versions that they should move.
+export function regressions(facts) {
+  const byVersion = new Map();
+  for (const f of facts) {
+    for (const [, v] of f.text.matchAll(/regression in (\d+\.\d+\.\d+)/g)) {
+      byVersion.set(v, [...(byVersion.get(v) ?? []), f.id]);
+    }
+  }
+  return [...byVersion].map(([version, ids]) => ({ version, ids })).sort((a, b) => a.version.localeCompare(b.version, undefined, { numeric: true }));
 }
 
 // ---------- step 2: draft ----------
@@ -188,6 +203,7 @@ ${failed.map((f, n) => `ITEM ${n}\nCLAIM: ${f.claim.text}\nACTION: ${f.claim.act
 // ---------- step 6: publish ----------
 function render(version, draft, claims, factsById) {
   const used = [...new Set(claims.flatMap((c) => c.cites))];
+  const regs = regressions([...factsById.values()]);
   return `---
 title: "${draft.title.replace(/"/g, "'")}"
 product: Claude Code
@@ -203,15 +219,20 @@ ${draft.intro}
 
 ${claims.map((c) => `## ${c.heading}\n\n${c.text} ${c.cites.map((id) => `[${id}]`).join("")}${c.action ? `\n\n**What to check (our advice, not from the changelog):** ${c.action}` : ""}`).join("\n\n")}
 
-## Sources
+${regs.length ? `## Regressions fixed here\n\nFound by code, not by a model. If you are pinned to one of these versions, this release fixes bugs it introduced:\n\n${regs.map((r) => `- **${r.version}**: ${r.ids.length} fixed ${r.ids.map((id) => `[${id}]`).join("")}`).join("\n")}\n\n` : ""}## Sources
 
 Changelog lines for ${version}, quoted as published:
 
-${used.map((id) => `- **${id}** ${factsById.get(id).text}`).join("\n")}
+${[...new Set([...used, ...regs.flatMap((r) => r.ids)])].map((id) => `- **${id}** ${factsById.get(id).text}`).join("\n")}
 `;
 }
 
 // ---------- run ----------
+if (process.argv[2] === "--latest-version") {
+  // Used by the scheduled run to decide whether there is anything new to do.
+  console.log((await scrape()).version);
+  process.exit(0);
+}
 const { version, facts } = await scrape(process.argv[2]);
 const factsById = new Map(facts.map((f) => [f.id, f]));
 const dir = `out/${version}`;

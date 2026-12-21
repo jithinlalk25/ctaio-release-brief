@@ -1,0 +1,56 @@
+name: release-brief
+
+# Checks hourly for a new Claude Code release. When there is one, runs the pipeline,
+# rebuilds the page and commits the result. A refused publish exits 1, so the run
+# fails and GitHub emails the owner: that is the alert.
+on:
+  schedule:
+    - cron: "17 * * * *"
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Claude Code version (blank = latest)"
+        required: false
+
+permissions:
+  contents: write
+
+concurrency: release-brief
+
+jobs:
+  brief:
+    runs-on: ubuntu-latest
+    env:
+      ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+      VERSION: ${{ inputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Is there a release without a brief?
+        id: check
+        run: |
+          v="${VERSION:-$(node pipeline.mjs --latest-version)}"
+          if ! echo "$v" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+$'; then echo "bad version: $v"; exit 1; fi
+          echo "version=$v" >> "$GITHUB_OUTPUT"
+          if [ -f "out/$v/brief.md" ]; then echo "new=false" >> "$GITHUB_OUTPUT"; echo "::notice::$v already has a brief"; else echo "new=true" >> "$GITHUB_OUTPUT"; fi
+
+      - name: No API key
+        if: steps.check.outputs.new == 'true' && env.ANTHROPIC_API_KEY == ''
+        run: echo "::warning::ANTHROPIC_API_KEY secret is not set, skipping ${{ steps.check.outputs.version }}"
+
+      - name: Run pipeline
+        if: steps.check.outputs.new == 'true' && env.ANTHROPIC_API_KEY != ''
+        run: node pipeline.mjs "${{ steps.check.outputs.version }}"
+
+      - name: Rebuild page and commit
+        if: steps.check.outputs.new == 'true' && env.ANTHROPIC_API_KEY != ''
+        run: |
+          node site.mjs
+          git config user.name "release-brief bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add out docs
+          git commit -m "Brief for Claude Code ${{ steps.check.outputs.version }}" || echo "nothing to commit"
+          git push

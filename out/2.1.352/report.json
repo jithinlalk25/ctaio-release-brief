@@ -1,0 +1,17 @@
+{
+  "version": "2.1.352",
+  "changelog_lines": 112,
+  "claims_drafted": 7,
+  "failed_first_pass": [
+    {
+      "heading": "Self-hosted runner breaking changes",
+      "text": "Self-hosted runner: changed (breaking) log text, so alerts need updating; `may be severed` and `NOT reaching the child` are gone, and `WARNING` lines with `NOT delivered` or `never acked` are the ones to look for. Also changed (breaking) `EnterWorktree`, with workspace trust, to refuse a submodule or a repository the session didn't start with; `cd` or `--add-dir <path>` in your wrapper are the alternatives.",
+      "reasons": [
+        "gate: markup or link in a model-written field"
+      ]
+    }
+  ],
+  "dropped_after_repair": [],
+  "claims_published": 7,
+  "published": true
+}
