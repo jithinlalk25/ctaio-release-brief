@@ -229,6 +229,7 @@ const report = {
   claims_published: claims.length,
   published: claims.length >= MIN_CLAIMS,
 };
+writeFileSync(`${dir}/claims.json`, JSON.stringify(claims, null, 2)); // what survived the checks
 writeFileSync(`${dir}/report.json`, JSON.stringify(report, null, 2));
 
 if (claims.length < MIN_CLAIMS) {

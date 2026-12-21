@@ -22,6 +22,12 @@ Node 22+, no npm dependencies. Agents run through `claude -p` (your Claude Code 
 
 The verifier is a different model from the writer and never sees the draft, so it cannot be talked into agreeing with it. A missing verdict counts as a failure.
 
+## See it
+
+Live page built from the recorded runs: https://jithinlalk25.github.io/ctaio-release-brief/
+
+`node site.mjs` rebuilds it from `out/` into `docs/index.html`. Each published claim sits next to the changelog lines it was checked against, and the failed first run is kept beside the fixed one.
+
 ## Where it broke
 
 First run (`out-run1-before-fix/`): the verifier failed 5 of 7 claims as "overreach". The writer prompt asked for "what changed and what the reader should do", so advice was mixed into the sentence being fact-checked. The repair step then removed the advice, and the published brief was the changelog reworded, which is of no use to the reader.
