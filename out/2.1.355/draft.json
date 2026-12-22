@@ -1,0 +1,14 @@
+{
+  "title": "Claude Code 2.1.355: what to check before you run it unattended",
+  "intro": "The changes in Claude Code 2.1.355 that matter for CI, headless runs and sandboxed agents. Each statement below was checked against the changelog line it cites.",
+  "claims": [
+    {
+      "heading": "Only a general line about bug fixes and reliability",
+      "text": "The changelog for this release lists one entry: \"Bug fixes and reliability improvements\". It names no specific fix, flag, setting, or behavior change.",
+      "action": "Since the entry names nothing specific, run your own headless and CI jobs on this version in a non-production setup before you roll it out to unattended agents.",
+      "cites": [
+        "F1"
+      ]
+    }
+  ]
+}
