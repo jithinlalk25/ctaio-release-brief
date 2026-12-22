@@ -1,0 +1,10 @@
+[
+  {
+    "heading": "Release note lists only bug fixes and reliability improvements",
+    "text": "The changelog for this release says \"Bug fixes and reliability improvements\". It names no specific change.",
+    "action": "Pin your current version and run this one through your own CI and headless jobs before rolling it out, since the note gives you nothing specific to review.",
+    "cites": [
+      "F1"
+    ]
+  }
+]
