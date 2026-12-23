@@ -1,0 +1,10 @@
+[
+  {
+    "heading": "Unspecified bug fixes and reliability improvements",
+    "text": "The changelog lists bug fixes and reliability improvements. It names no specific fix, flag, setting, or affected area.",
+    "action": "Because the line names no specific fix, test the new version against your own headless, CI, and sandboxed runs before rolling it out widely.",
+    "cites": [
+      "F1"
+    ]
+  }
+]
