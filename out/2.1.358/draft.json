@@ -1,0 +1,14 @@
+{
+  "title": "Claude Code 2.1.358: what to check before you run it unattended",
+  "intro": "The changes in Claude Code 2.1.358 that matter for CI, headless runs and sandboxed agents. Each statement below was checked against the changelog line it cites.",
+  "claims": [
+    {
+      "heading": "Windows auto mode now checks `rm` with unwritten targets in Git Bash",
+      "text": "On Windows, auto mode was improved to check an `rm` in Git Bash whose target isn't written out, such as `cd out && rm -rf *`, instead of asking or refusing.",
+      "action": "If you run auto mode on Windows with Git Bash, test a few delete commands with wildcard or indirect targets in a throwaway directory and confirm the outcome matches what your unattended jobs should allow.",
+      "cites": [
+        "F1"
+      ]
+    }
+  ]
+}
